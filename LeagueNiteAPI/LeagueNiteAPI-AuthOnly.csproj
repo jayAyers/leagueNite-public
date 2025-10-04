@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program-AuthOnly.cs" />
+    <Compile Include="Controllers/Api/AuthController.cs" />
+    <Compile Include="Services/AuthService.cs" />
+    <Compile Include="Services/JwtService.cs" />
+    <Compile Include="Services/Interfaces/IAuthService.cs" />
+    <Compile Include="Services/Interfaces/IJwtService.cs" />
+    <Compile Include="Data/AuthDbContext.cs" />
+    <Compile Include="Models/ApplicationUser.cs" />
+    <Compile Include="Models/RefreshToken.cs" />
+    <Compile Include="DTOs/**/*.cs" />
+  </ItemGroup>
+
+</Project>

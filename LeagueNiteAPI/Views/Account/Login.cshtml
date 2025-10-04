@@ -1,0 +1,497 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login - League Nite";
+}
+
+@section Styles {
+    <style>
+        /* Login Page Styles */
+        .auth-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--bg-card, #ffffff);
+            border-radius: 1rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        .auth-brand {
+            background: linear-gradient(135deg, #e50914 0%, #1e40af 100%);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .brand-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ffffff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .feature-icon {
+            font-size: 1.25rem;
+        }
+
+        .auth-form {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary, #1a1a1a);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: var(--text-secondary, #6b7280);
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary, #1a1a1a);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-light, #e5e7eb);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg-input, #ffffff);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #e50914;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+        }
+
+        .form-input.input-validation-error {
+            border-color: #ef4444;
+        }
+
+        .text-danger {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border-light, #e5e7eb);
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+
+        .form-check-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6b7280);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(229, 9, 20, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-links {
+            text-align: center;
+        }
+
+        .form-link {
+            color: #e50914;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .form-link:hover {
+            color: #b20710;
+            text-decoration: underline;
+        }
+
+        .divider {
+            margin: 1.5rem 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border-light, #e5e7eb);
+        }
+
+        .divider-text {
+            background: var(--bg-card, #ffffff);
+            padding: 0 1rem;
+            color: var(--text-secondary, #6b7280);
+            font-size: 0.875rem;
+        }
+
+        .social-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-social {
+            padding: 0.75rem;
+            border: 2px solid var(--border-light, #e5e7eb);
+            border-radius: 0.5rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .btn-social:hover {
+            border-color: var(--border-primary, #d1d5db);
+            background: var(--bg-hover, #f9fafb);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        @@media (max-width: 768px) {
+            .auth-card {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+
+            .auth-brand {
+                padding: 2rem;
+            }
+
+            .brand-title {
+                font-size: 2rem;
+            }
+
+            .auth-form {
+                padding: 2rem;
+            }
+
+            .social-login {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading state */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Brand Section -->
+        <div class="auth-brand">
+            <div class="brand-logo">🎳</div>
+            <h1 class="brand-title">League Nite</h1>
+            <p class="brand-subtitle">
+                Join the ultimate bowling league management platform
+            </p>
+            <div class="brand-features">
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <span>Real-time scoring and live updates</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">📊</span>
+                    <span>Advanced statistics and analytics</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🏆</span>
+                    <span>Tournament management and leaderboards</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🛒</span>
+                    <span>Integrated pro shop and equipment</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="auth-form">
+            <div class="form-header">
+                <h2 class="form-title">Welcome Back</h2>
+                <p class="form-subtitle">Sign in to your League Nite account</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" id="loginForm">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <input asp-for="Email" class="form-input" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <input asp-for="Password" class="form-input" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">
+                        Keep me signed in
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary" id="loginButton">
+                    Sign In
+                </button>
+
+                <div class="form-links">
+                    <a asp-action="ForgotPassword" class="form-link">Forgot your password?</a>
+                </div>
+            </form>
+
+            <div class="divider">
+                <span class="divider-text">New to League Nite?</span>
+            </div>
+
+            <div class="form-links">
+                <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="form-link">
+                    Create your account →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- LeagueNite API Integration -->
+    <script src="~/js/league-nite-api-integration.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('loginForm');
+            const button = document.getElementById('loginButton');
+            const emailInput = document.querySelector('input[name="Email"]');
+            const passwordInput = document.querySelector('input[name="Password"]');
+            
+            // Check if user is already authenticated
+            if (window.leagueNiteAPI && window.leagueNiteAPI.authToken) {
+                // Redirect to dashboard if already logged in
+                window.location.href = '/Home/Dashboard';
+                return;
+            }
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const email = emailInput.value;
+                const password = passwordInput.value;
+                
+                if (!email || !password) {
+                    showError('Please enter both email and password');
+                    return;
+                }
+                
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner"></span> Signing In...';
+                form.classList.add('loading');
+                
+                try {
+                    await window.leagueNiteLogin(email, password);
+                    
+                    // Success - redirect to dashboard
+                    window.location.href = '/Home/Dashboard';
+                    
+                } catch (error) {
+                    console.error('Login failed:', error);
+                    showError(error.message || 'Login failed. Please check your credentials.');
+                    
+                    button.disabled = false;
+                    button.innerHTML = 'Sign In';
+                    form.classList.remove('loading');
+                }
+            });
+
+            // Auto-focus first input
+            if (emailInput) {
+                emailInput.focus();
+            }
+
+            // Form validation styling
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (this.value.trim() === '') {
+                        this.classList.add('input-validation-error');
+                    } else {
+                        this.classList.remove('input-validation-error');
+                    }
+                });
+
+                input.addEventListener('input', function() {
+                    this.classList.remove('input-validation-error');
+                    clearError();
+                });
+            });
+            
+            function showError(message) {
+                // Remove existing error
+                clearError();
+                
+                // Create error alert
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'alert alert-danger';
+                errorDiv.innerHTML = message;
+                
+                // Insert after form header
+                const formHeader = document.querySelector('.form-header');
+                formHeader.parentNode.insertBefore(errorDiv, formHeader.nextSibling);
+            }
+            
+            function clearError() {
+                const existingError = document.querySelector('.alert-danger');
+                if (existingError) {
+                    existingError.remove();
+                }
+            }
+        });
+    </script>
+}

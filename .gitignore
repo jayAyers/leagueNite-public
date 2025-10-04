@@ -1,0 +1,95 @@
+# Environment variables and secrets
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+*.env
+
+# API Keys and secrets
+**/config/secrets.json
+**/secrets/
+**/*secret*
+**/*key*
+
+# Configuration files with hardcoded secrets
+**/appsettings.Development.json
+**/appsettings.Staging.json
+**/appsettings.Production.json
+**/config.development.json
+**/config.staging.json
+**/config.production.json
+
+# Strategic documents (CRITICAL - Contains empire strategy)
+Documentation/
+**/STRATEGY*.md
+**/STRATEGIC*.md
+**/EMPIRE*.md
+**/PLAN*.md
+**/TODO*.md
+**/DEPLOYMENT*.md
+**/ARCHITECTURE*.md
+**/MAPPING*.md
+**/PATENT*.md
+**/BUSINESS*.md
+**/ROADMAP*.md
+
+# Specific sensitive files
+LOVABLE_STRATEGY.md
+ENTITY_RELATIONSHIP_MAPPING.md
+EVENT_SYSTEM_ARCHITECTURE.md
+LOCATION_STRATEGY.md
+MASTER_TODO.md
+STAGING_DEPLOYMENT_PLAN.md
+QUICK_DEPLOY_STEPS.md
+STAGING_SETUP_CHECKLIST.md
+STAGING_DEPLOY_GUIDE.md
+
+# Development files
+node_modules/
+.DS_Store
+*.log
+*.tmp
+*.cache
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+dist/
+build/
+*.exe
+*.dll
+*.pdb
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+temp_backup/
+*.bak
+*.backup
+
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+*.exe
+*.dll
+*.pdb
+bin/
+obj/
+
+# Package manager files
+package-lock.json
+yarn.lock

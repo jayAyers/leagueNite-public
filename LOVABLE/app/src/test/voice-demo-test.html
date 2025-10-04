@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVABLE Voice Demo Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .voice-control-button {
+            background: #22c55e;
+            color: black;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .voice-control-button:hover {
+            background: #16a34a;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .status-indicator.active {
+            background: #22c55e;
+        }
+        .interim-results {
+            background: #333;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            min-height: 100px;
+            border: 2px solid #555;
+        }
+        .interim-text {
+            font-size: 18px;
+            color: #22c55e;
+            font-weight: bold;
+        }
+        .log {
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .mic-icon {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 LOVABLE Voice Demo Test</h1>
+        <p>Testing the working voice functionality from basketball-scorer-v5</p>
+        
+        <!-- Voice Control Button -->
+        <button class="voice-control-button" onclick="toggleVoice()">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+            Start Voice Control
+        </button>
+        
+        <!-- Interim Results Display -->
+        <div class="interim-results">
+            <div class="interim-text" id="interimText">Ready for voice input...</div>
+        </div>
+        
+        <!-- Console Log -->
+        <div class="log" id="consoleLog">
+            <div>🎤 Voice Demo Test Console</div>
+            <div>Click "Start Voice Control" to begin...</div>
+        </div>
+    </div>
+
+    <script>
+        // Copy the working voice functionality from basketball-scorer-v5
+        let isListening = false;
+        
+        // Valid voice commands for validation
+        const validCommands = [
+            // Player Selection
+            'select jordan', 'choose curry', 'pick pippen', 'jordan scored',
+            // Scoring
+            'add 2 points', 'three pointer', 'free throw', 'layup', 'dunk',
+            // Misses & Fouls
+            'missed', 'missed three', 'foul', 'technical foul',
+            // Stats
+            'assist', 'rebound', 'steal', 'block',
+            // Game Control
+            'start game', 'pause game', 'end quarter', 'undo',
+            // Queries
+            'what\'s the score', 'who\'s leading', 'show leaderboard'
+        ];
+
+        // Function to validate a command
+        function validateCommand(command) {
+            const normalizedCommand = command.toLowerCase().trim();
+            return validCommands.some(validCmd => 
+                normalizedCommand.includes(validCmd) || validCmd.includes(normalizedCommand)
+            );
+        }
+
+        // Function to execute a command (simplified for testing)
+        function executeCommand(speech) {
+            log(`🎯 Executing command: "${speech}"`);
+            return `Executed: ${speech}`;
+        }
+
+        // Helper function to log messages
+        function log(message) {
+            const logDiv = document.getElementById('consoleLog');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        // Helper function to play "wrong answer" beep
+        function playWrongAnswerBeep() {
+            return new Promise((resolve, reject) => {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    // Different tone: lower frequency, longer duration
+                    oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.8);
+                    
+                    oscillator.onended = () => {
+                        audioContext.close();
+                        resolve();
+                    };
+                    
+                    // Resume audio context if suspended
+                    if (audioContext.state === 'suspended') {
+                        audioContext.resume();
+                    }
+                    
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        // Helper function to play "confirmation" beep (success tone) - Triple beep
+        function playConfirmationBeep() {
+            return new Promise((resolve, reject) => {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    
+                    // First beep
+                    const oscillator1 = audioContext.createOscillator();
+                    const gainNode1 = audioContext.createGain();
+                    
+                    oscillator1.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator1.type = 'sine';
+                    
+                    gainNode1.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode1.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    
+                    oscillator1.connect(gainNode1);
+                    gainNode1.connect(audioContext.destination);
+                    
+                    oscillator1.start(audioContext.currentTime);
+                    oscillator1.stop(audioContext.currentTime + 0.1);
+                    
+                    // Second beep
+                    const oscillator2 = audioContext.createOscillator();
+                    const gainNode2 = audioContext.createGain();
+                    
+                    oscillator2.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator2.type = 'sine';
+                    
+                    gainNode2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    
+                    oscillator2.connect(gainNode2);
+                    gainNode2.connect(audioContext.destination);
+                    
+                    oscillator2.start(audioContext.currentTime + 0.15);
+                    oscillator2.stop(audioContext.currentTime + 0.25);
+                    
+                    // Third beep
+                    const oscillator3 = audioContext.createOscillator();
+                    const gainNode3 = audioContext.createGain();
+                    
+                    oscillator3.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator3.type = 'sine';
+                    
+                    gainNode3.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    
+                    oscillator3.connect(gainNode3);
+                    gainNode3.connect(audioContext.destination);
+                    
+                    oscillator3.start(audioContext.currentTime + 0.3);
+                    oscillator3.stop(audioContext.currentTime + 0.4);
+                    
+                    oscillator3.onended = () => {
+                        audioContext.close();
+                        resolve();
+                    };
+                    
+                    // Resume audio context if suspended
+                    if (audioContext.state === 'suspended') {
+                        audioContext.resume();
+                    }
+                    
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        // Function to speak text
+        function speak(text, options = {}) {
+            return new Promise((resolve, reject) => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.volume = options.volume || 0.8;
+                    utterance.rate = options.rate || 1;
+                    utterance.pitch = options.pitch || 1;
+                    
+                    utterance.onend = () => {
+                        log(`✅ Finished speaking: "${text}"`);
+                        if (options.onend) options.onend();
+                        resolve();
+                    };
+                    
+                    utterance.onerror = (error) => {
+                        log(`❌ Speech error: ${error}`);
+                        reject(error);
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                    log(`🔊 Speaking: "${text}"`);
+                } else {
+                    log('❌ Speech synthesis not supported');
+                    reject('Speech synthesis not supported');
+                }
+            });
+        }
+
+        // Function to play a single beep
+        function playBeep() {
+            return new Promise((resolve, reject) => {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    
+                    oscillator.onended = () => {
+                        audioContext.close();
+                        resolve();
+                    };
+                    
+                    // Resume audio context if suspended
+                    if (audioContext.state === 'suspended') {
+                        audioContext.resume();
+                    }
+                    
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        // Function to start the speech recognition sequence
+        function startSpeechRecognitionSequence() {
+            log('🎤 Starting speech recognition sequence...');
+            
+            // Step 1: "Listening..." → Beep
+            speak('Listening...', {
+                volume: 0.4,
+                onend: () => {
+                    log('✅ "Listening..." finished, now playing beep');
+                    playBeep().then(() => {
+                        log('✅ Beep played successfully');
+                        
+                        // Step 2: Start speech recognition with retry logic
+                        log('🎤 Starting speech recognition...');
+                        handleCommandWithRetries();
+                        
+                    }).catch(error => {
+                        log('❌ Beep error: ' + error);
+                    });
+                }
+            });
+        }
+
+        // Function to handle command validation with retry logic using actual speech recognition
+        function handleCommandWithRetries(attempt = 1, maxAttempts = 3) {
+            // Initialize speech recognition
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                log('❌ Speech recognition not supported');
+                document.getElementById('interimText').textContent = 'Speech recognition not supported';
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            // Set up recognition event handlers
+            recognition.onstart = () => {
+                log('🎤 Speech recognition started');
+                document.getElementById('interimText').textContent = 'Listening...';
+            };
+
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                // Update interim results display
+                if (interimTranscript) {
+                    document.getElementById('interimText').textContent = interimTranscript;
+                }
+
+                // Process final result
+                if (finalTranscript) {
+                    const speech = finalTranscript.trim();
+                    log(`🎤 Speech detected: "${speech}"`);
+                    
+                    // Validate the command
+                    const isValid = validateCommand(speech);
+                    
+                    if (isValid) {
+                        // Valid command - success!
+                        log('✅ Valid command detected!');
+                        
+                        // Execute the command
+                        const executionResult = executeCommand(speech);
+                        log(`🎯 Executing command: "${executionResult}"`);
+                        
+                        // Display the speech in the interim results box
+                        document.getElementById('interimText').textContent = speech;
+                        
+                        // Play 3-beep confirmation after command execution
+                        playConfirmationBeep().then(() => {
+                            log('✅ 3-beep confirmation played');
+                        }).catch(error => {
+                            log('❌ Confirmation beep error: ' + error);
+                        });
+                    } else {
+                        // Invalid command - handle retry logic
+                        log(`❌ Invalid command: "${speech}"`);
+                        
+                        if (attempt < maxAttempts) {
+                            // Still have retries left
+                            log(`🔄 Retrying... (${maxAttempts - attempt} attempts remaining)`);
+                            
+                            playWrongAnswerBeep().then(() => {
+                                // Recursive call for next attempt
+                                handleCommandWithRetries(attempt + 1, maxAttempts);
+                            }).catch(error => {
+                                log('❌ "Wrong answer" beep error: ' + error);
+                            });
+                        } else {
+                            // No more retries - end the sequence
+                            log('❌ Maximum attempts reached - ending sequence');
+                            
+                            playWrongAnswerBeep().then(() => {
+                                // Clear the interim results
+                                document.getElementById('interimText').textContent = 'Command not recognized';
+                            }).catch(error => {
+                                log('❌ Final "wrong answer" beep error: ' + error);
+                            });
+                        }
+                    }
+                }
+            };
+
+            recognition.onerror = (event) => {
+                log(`❌ Speech recognition error: ${event.error}`);
+                document.getElementById('interimText').textContent = `Error: ${event.error}`;
+                
+                // Handle retry on error
+                if (attempt < maxAttempts) {
+                    playWrongAnswerBeep().then(() => {
+                        handleCommandWithRetries(attempt + 1, maxAttempts);
+                    }).catch(error => {
+                        log('❌ "Wrong answer" beep error: ' + error);
+                    });
+                }
+            };
+
+            recognition.onend = () => {
+                log('🎤 Speech recognition ended');
+                isListening = false;
+                updateButtonState();
+            };
+
+            // Start speech recognition
+            recognition.start();
+        }
+
+        // Voice toggle function
+        function toggleVoice() {
+            if (isListening) {
+                log('🛑 Stopping voice control');
+                isListening = false;
+                updateButtonState();
+                document.getElementById('interimText').textContent = 'Voice control stopped';
+            } else {
+                log('🎤 Starting voice control');
+                isListening = true;
+                updateButtonState();
+                // For continuous mode, start the speech recognition sequence
+                startSpeechRecognitionSequence();
+            }
+        }
+
+        // Function to update button state
+        function updateButtonState() {
+            const button = document.querySelector('.voice-control-button');
+            const statusIndicator = document.getElementById('statusIndicator');
+            const buttonText = button.querySelector('span') || button.lastChild;
+            
+            if (isListening) {
+                statusIndicator.classList.add('active');
+                button.style.background = '#ef4444';
+                buttonText.textContent = 'Stop Voice Control';
+            } else {
+                statusIndicator.classList.remove('active');
+                button.style.background = '#22c55e';
+                buttonText.textContent = 'Start Voice Control';
+            }
+        }
+
+        // Initialize
+        log('🎤 Voice Demo Test initialized');
+        log('✅ Ready to test voice functionality');
+    </script>
+</body>
+</html>

@@ -1,0 +1,970 @@
+@model SessionIndexViewModel
+@{
+    ViewData["Title"] = "My Sessions - League Nite";
+}
+
+<style>
+    :root {
+        --primary-orange: #ff6b35;
+        --primary-orange-light: #ff8c5a;
+        --primary-orange-dark: #e55a2b;
+        --gray-800: #1f2937;
+        --gray-700: #374151;
+        --gray-600: #4b5563;
+        --gray-500: #6b7280;
+        --gray-400: #9ca3af;
+        --gray-300: #d1d5db;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --live-red: #dc2626;
+    }
+
+    body {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #f1f5f9;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+
+    /* Header */
+    .page-header {
+        background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+        border: 1px solid #334155;
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .header-main {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .brand-logo {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-light));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: white;
+    }
+
+    .header-text h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #f1f5f9;
+        margin: 0;
+    }
+
+    .header-text p {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin: 0.25rem 0 0 0;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+        background: var(--primary-orange);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-orange-dark);
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background: #334155;
+        color: #e2e8f0;
+        border: 1px solid #475569;
+    }
+
+    .btn-secondary:hover {
+        background: #475569;
+    }
+
+    .btn-small {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    /* Quick Stats */
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+
+    .stat-card:hover {
+        border-color: var(--primary-orange);
+        transform: translateY(-2px);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-orange);
+        margin-bottom: 0.5rem;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-label {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    /* Session Filters */
+    .session-filters {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.25rem;
+        background: #1e293b;
+        border-radius: 0.5rem;
+        padding: 0.25rem;
+        border: 1px solid #334155;
+    }
+
+    .filter-tab {
+        padding: 0.5rem 1rem;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-weight: 500;
+        cursor: pointer;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease;
+        font-size: 0.875rem;
+    }
+
+    .filter-tab:hover {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-tab.active {
+        background: var(--primary-orange);
+        color: white;
+    }
+
+    .session-search {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .search-input {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        color: #f1f5f9;
+        font-size: 0.875rem;
+        min-width: 250px;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .search-input::placeholder {
+        color: #64748b;
+    }
+
+    /* Session Grid */
+    .sessions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .session-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .session-card:hover {
+        border-color: var(--primary-orange);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    }
+
+    .session-card.live {
+        border-color: var(--success);
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+
+    .session-card.scheduled {
+        border-color: var(--warning);
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .session-header {
+        background: linear-gradient(90deg, #334155 0%, #475569 100%);
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .session-title {
+        font-weight: 700;
+        color: #f1f5f9;
+        font-size: 1.125rem;
+        margin: 0;
+    }
+
+    .session-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-live {
+        background: var(--live-red);
+        color: white;
+        animation: pulse 2s infinite;
+    }
+
+    .status-scheduled {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .status-completed {
+        background: rgba(148, 163, 184, 0.2);
+        color: #94a3b8;
+    }
+
+    .session-content {
+        padding: 1.5rem;
+    }
+
+    .session-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .meta-icon {
+        color: var(--primary-orange);
+    }
+
+    .session-players {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        overflow-x: auto;
+        padding: 0.25rem 0;
+    }
+
+    .player-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+        flex-shrink: 0;
+        border: 2px solid transparent;
+    }
+
+    .player-avatar.winner {
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 1px #fbbf24;
+    }
+
+    .avatar-red { background: #ef4444; }
+    .avatar-blue { background: #3b82f6; }
+    .avatar-green { background: #10b981; }
+    .avatar-yellow { background: #f59e0b; }
+    .avatar-purple { background: #8b5cf6; }
+    .avatar-pink { background: #ec4899; }
+    .avatar-orange { background: var(--primary-orange); }
+
+    .player-more {
+        background: #475569;
+        color: #94a3b8;
+    }
+
+    .session-scores {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .session-leader {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .leader-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .leader-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .leader-name {
+        font-weight: 600;
+        color: #f1f5f9;
+        font-size: 0.875rem;
+        margin: 0;
+    }
+
+    .leader-score {
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--primary-orange);
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .session-progress {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+    .session-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+    }
+
+    /* New Session Card */
+    .session-card.new-session {
+        border: 2px dashed #475569;
+        background: rgba(255, 255, 255, 0.02);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 3rem 2rem;
+        min-height: 200px;
+    }
+
+    .session-card.new-session:hover {
+        border-color: var(--primary-orange);
+        background: rgba(255, 107, 53, 0.05);
+    }
+
+    .new-session-icon {
+        width: 64px;
+        height: 64px;
+        background: var(--primary-orange);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .new-session h3 {
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+        font-size: 1.25rem;
+    }
+
+    .new-session p {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #64748b;
+        grid-column: 1 / -1;
+    }
+
+    .empty-state-icon {
+        width: 96px;
+        height: 96px;
+        background: #334155;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+    }
+
+    .empty-state-title {
+        color: #94a3b8;
+        margin-bottom: 1rem;
+        font-size: 1.25rem;
+    }
+
+    .empty-state-message {
+        margin-bottom: 2rem;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Animations */
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .session-filters {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-tabs {
+            justify-content: center;
+        }
+
+        .sessions-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .session-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .search-input {
+            min-width: auto;
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .main-content {
+            padding: 1rem;
+        }
+
+        .quick-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="content-container">
+        <!-- Header Section -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="header-main">
+                    <div class="brand-logo">🎳</div>
+                    <div class="header-text">
+                        <h1 class="page-title">My Sessions</h1>
+                        <p class="page-subtitle">Manage your bowling league sessions and track your progress</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    @if (Model.CanCreateSession)
+                    {
+                        <button class="btn btn-primary" onclick="createNewSession()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 5v14m-7-7h14"/>
+                            </svg>
+                            New Session
+                        </button>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <section class="quick-stats">
+            <div class="stat-card">
+                <div class="stat-value">@Model.TotalSessions</div>
+                <div class="stat-label">Total Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">@Model.Sessions.Count(s => s.Status == "Live" || s.Status == "Scheduled")</div>
+                <div class="stat-label">Active Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">@(Model.Sessions.Any() ? Model.Sessions.Average(s => s.LeaderScore ?? 0).ToString("F0") : "0")</div>
+                <div class="stat-label">Average Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">@(Model.Sessions.Any() ? Model.Sessions.Max(s => s.LeaderScore ?? 0) : 0)</div>
+                <div class="stat-label">Best Score</div>
+            </div>
+        </section>
+
+        <!-- Session Filters -->
+        <section class="session-filters">
+            <div class="filter-tabs">
+                <button class="filter-tab @(Model.Filters.FilterType == "all" ? "active" : "")" data-filter="all" onclick="filterSessions('all')">All Sessions</button>
+                <button class="filter-tab @(Model.Filters.FilterType == "active" ? "active" : "")" data-filter="active" onclick="filterSessions('active')">Active</button>
+                <button class="filter-tab @(Model.Filters.FilterType == "league" ? "active" : "")" data-filter="league" onclick="filterSessions('league')">League</button>
+                <button class="filter-tab @(Model.Filters.FilterType == "tournament" ? "active" : "")" data-filter="tournament" onclick="filterSessions('tournament')">Tournament</button>
+                <button class="filter-tab @(Model.Filters.FilterType == "casual" ? "active" : "")" data-filter="casual" onclick="filterSessions('casual')">Casual</button>
+            </div>
+            
+            <div class="session-search">
+                <input type="text" class="search-input" placeholder="Search sessions..." value="@Model.Filters.SearchTerm" onkeyup="searchSessions(this.value)">
+                <button class="btn btn-secondary btn-small">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h8v-2h-8V9h8V7h-8V5h8V3h-8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2h-8z"/>
+                    </svg>
+                    Filters
+                </button>
+            </div>
+        </section>
+
+        <!-- Sessions Grid -->
+        <section class="sessions-grid" id="sessionsGrid">
+            <!-- New Session Card -->
+            @if (Model.CanCreateSession)
+            {
+                <div class="session-card new-session" onclick="createNewSession()">
+                    <div class="new-session-icon">+</div>
+                    <h3>Start New Session</h3>
+                    <p>Create a new bowling session, tournament, or league game</p>
+                </div>
+            }
+
+            @if (Model.Sessions.Any())
+            {
+                @foreach (var session in Model.Sessions.OrderByDescending(s => s.Date))
+                {
+                    <div class="session-card @(session.Status.ToLower())" onclick="openSession('@session.Id', 'details')">
+                        <div class="session-header">
+                            <h3 class="session-title">@session.Name</h3>
+                            <span class="session-status status-@session.Status.ToLower()">
+                                @if (session.Status == "Live")
+                                {
+                                    <span style="width: 8px; height: 8px; background: white; border-radius: 50%; display: inline-block; margin-right: 4px;"></span>
+                                }
+                                @session.Status
+                            </span>
+                        </div>
+                        <div class="session-content">
+                            <div class="session-meta">
+                                <div class="meta-item">
+                                    <span class="meta-icon">@(session.Type == "League" ? "🎳" : session.Type == "Tournament" ? "🏆" : session.Type == "Practice" ? "🎯" : "🎉")</span>
+                                    <span>@session.Type</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">👥</span>
+                                    <span>@session.PlayerCount Players</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">🗓️</span>
+                                    <span>@session.Date.ToString("MMM dd, yyyy")</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">📍</span>
+                                    <span>@session.Location</span>
+                                </div>
+                            </div>
+                            
+                            @if (session.Players.Any())
+                            {
+                                <div class="session-players">
+                                    @foreach (var player in session.Players.Take(5))
+                                    {
+                                        <div class="player-avatar @player.ColorClass @(player.IsWinner ? "winner" : "")">
+                                            @player.Initials
+                                        </div>
+                                    }
+                                    @if (session.Players.Count > 5)
+                                    {
+                                        <div class="player-avatar player-more">+@(session.Players.Count - 5)</div>
+                                    }
+                                </div>
+                            }
+                            
+                            <div class="session-scores">
+                                @if (!string.IsNullOrEmpty(session.LeaderName))
+                                {
+                                    <div class="session-leader">
+                                        @if (session.Players.Any(p => p.IsWinner))
+                                        {
+                                            var winner = session.Players.First(p => p.IsWinner);
+                                            <div class="leader-avatar @winner.ColorClass">@winner.Initials</div>
+                                        }
+                                        <div class="leader-info">
+                                            <div class="leader-name">@session.LeaderName</div>
+                                            <div class="leader-score">
+                                                @if (session.Status == "Completed")
+                                                {
+                                                    @if (session.Type == "Tournament")
+                                                    {
+                                                        <text>Champion - @session.LeaderScore pins</text>
+                                                    }
+                                                    else
+                                                    {
+                                                        <text>Winner - @session.LeaderScore pins</text>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <text>@session.LeaderScore pins (@((session.LeaderScore ?? 0) / 3) avg)</text>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="session-leader">
+                                        <div class="leader-info">
+                                            <div class="leader-name">Ready to Start</div>
+                                            <div class="leader-score">All players confirmed</div>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="session-progress">@session.Progress</div>
+                            </div>
+                            
+                            <div class="session-actions">
+                                @if (session.Status == "Live")
+                                {
+                                    <a href="/Scoring/Live/@session.Id" class="btn btn-primary btn-small" onclick="event.stopPropagation();">
+                                        ✏️ Edit Scores
+                                    </a>
+                                    <a href="/Sessions/Details/@session.Id" class="btn btn-secondary btn-small" onclick="event.stopPropagation();">
+                                        📺 Live Scoreboard
+                                    </a>
+                                }
+                                else if (session.Status == "Scheduled")
+                                {
+                                    <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); editSession(@session.Id)">
+                                        ✏️ Edit
+                                    </button>
+                                    <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); startSession(@session.Id)">
+                                        ▶️ Start Now
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); exportSession(@session.Id)">
+                                        📤 Export
+                                    </button>
+                                    <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); openSession('@session.Id', 'details')">
+                                        📊 View Results
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">🎳</div>
+                    <h3 class="empty-state-title">No Sessions Yet</h3>
+                    <p class="empty-state-message">Create your first bowling session to get started!</p>
+                    @if (Model.CanCreateSession)
+                    {
+                        <button class="btn btn-primary" onclick="createNewSession()">Create Your First Session</button>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // Enhanced Sessions Management with filtering and search
+        class SessionManager {
+            constructor() {
+                this.currentFilter = '@Model.Filters.FilterType';
+                this.currentSearch = '@Model.Filters.SearchTerm';
+                this.init();
+            }
+
+            init() {
+                console.log('🎳 Enhanced Sessions Dashboard Loaded');
+                this.updateActiveTab();
+            }
+
+            updateActiveTab() {
+                // Update active tab based on current filter
+                document.querySelectorAll('.filter-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.dataset.filter === this.currentFilter) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+
+            showNotification(message) {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-light));
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 0.5rem;
+                    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+                    z-index: 10000;
+                    font-weight: 500;
+                    font-size: 0.875rem;
+                    max-width: 300px;
+                    animation: slideInRight 0.3s ease-out;
+                `;
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease-out';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        // Global functions
+        function filterSessions(filter) {
+            const sessionManager = window.sessionManager;
+            sessionManager.showNotification(`🔍 Filtering by ${filter === 'all' ? 'all sessions' : filter}`);
+            
+            // Navigate with filter parameter
+            const currentSearch = new URLSearchParams(window.location.search).get('search') || '';
+            const url = new URL(window.location);
+            url.searchParams.set('filter', filter);
+            if (currentSearch) {
+                url.searchParams.set('search', currentSearch);
+            }
+            window.location.href = url.toString();
+        }
+
+        let searchTimeout;
+        function searchSessions(searchTerm) {
+            // Debounce search to avoid too many requests
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (searchTerm.trim()) {
+                    window.sessionManager.showNotification(`🔍 Searching for "${searchTerm}"`);
+                }
+                
+                // Navigate with search parameter
+                const currentFilter = new URLSearchParams(window.location.search).get('filter') || 'all';
+                const url = new URL(window.location);
+                url.searchParams.set('filter', currentFilter);
+                if (searchTerm.trim()) {
+                    url.searchParams.set('search', searchTerm);
+                } else {
+                    url.searchParams.delete('search');
+                }
+                window.location.href = url.toString();
+            }, 500);
+        }
+
+        function createNewSession() {
+            window.sessionManager.showNotification('➕ Creating new session...');
+            
+            // Mock session creation options
+            setTimeout(() => {
+                const options = ['League Game', 'Tournament', 'Practice Session', 'Casual Game'];
+                const choice = prompt(`Choose session type:\n${options.map((opt, i) => `${i+1}. ${opt}`).join('\n')}`);
+                
+                if (choice && choice >= 1 && choice <= 4) {
+                    const sessionType = options[choice - 1];
+                    window.sessionManager.showNotification(`🎳 Creating ${sessionType}...`);
+                    
+                    // Navigate to create session page
+                    setTimeout(() => {
+                        window.location.href = '/Sessions/Create';
+                    }, 1000);
+                }
+            }, 500);
+        }
+
+        function openSession(sessionId, view = 'details') {
+            const sessionManager = window.sessionManager;
+            
+            if (view === 'details') {
+                sessionManager.showNotification(`📊 Opening session details...`);
+                setTimeout(() => {
+                    window.location.href = `/Sessions/Details/${sessionId}`;
+                }, 500);
+            } else if (view === 'scoring') {
+                sessionManager.showNotification(`✏️ Opening scorekeeper...`);
+                setTimeout(() => {
+                    window.location.href = `/Scoring/Live/${sessionId}`;
+                }, 500);
+            }
+        }
+        
+        function startSession(sessionId) {
+            window.sessionManager.showNotification(`▶️ Starting session...`);
+            
+            // API call to start session
+            fetch(`/api/sessions/${sessionId}/start`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = `/Scoring/Live/${sessionId}`;
+                } else {
+                    alert('Failed to start session: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error starting session:', error);
+                // Fallback - just navigate to scoring page
+                setTimeout(() => {
+                    window.location.href = `/Scoring/Live/${sessionId}`;
+                }, 1000);
+            });
+        }
+        
+        function editSession(sessionId) {
+            window.sessionManager.showNotification(`✏️ Opening session editor...`);
+            setTimeout(() => {
+                window.location.href = `/Sessions/Edit/${sessionId}`;
+            }, 500);
+        }
+
+        function exportSession(sessionId) {
+            window.sessionManager.showNotification(`📤 Exporting session data...`);
+            // Implementation for export functionality
+        }
+
+        // Add slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @@keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @@keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize session manager
+        document.addEventListener('DOMContentLoaded', function() {
+            window.sessionManager = new SessionManager();
+        });
+    </script>
+}

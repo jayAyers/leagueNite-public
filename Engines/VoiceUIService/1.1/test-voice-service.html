@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceUIService 1.1 Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+        .result {
+            background: #333;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        .success { border-left: 4px solid #4caf50; }
+        .error { border-left: 4px solid #f44336; }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .connected { background: #4caf50; }
+        .disconnected { background: #f44336; }
+    </style>
+</head>
+<body>
+    <h1>🎤 VoiceUIService 1.1 Test</h1>
+    
+    <div class="test-section">
+        <h2>🔗 Connection Test</h2>
+        <button onclick="testHealth()">Test Health Check</button>
+        <div id="healthResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🎯 Voice Session Test</h2>
+        <button onclick="startSession()">Start Session</button>
+        <button onclick="processCommand()">Process Command</button>
+        <button onclick="executeWithRetries()">Execute with Retries</button>
+        <button onclick="playBeep()">Play Beep</button>
+        <button onclick="endSession()">End Session</button>
+        <div id="sessionResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Status</h2>
+        <div id="status" class="status disconnected">Disconnected</div>
+        <div id="sessionInfo"></div>
+    </div>
+
+    <script>
+        const baseUrl = 'http://localhost:5052';
+        let sessionId = null;
+
+        async function testHealth() {
+            try {
+                const response = await fetch(`${baseUrl}/health`);
+                const data = await response.json();
+                document.getElementById('healthResult').innerHTML = 
+                    `<div class="success">✅ Health Check Success:\n${JSON.stringify(data, null, 2)}</div>`;
+                document.getElementById('status').innerHTML = 'Connected';
+                document.getElementById('status').className = 'status connected';
+            } catch (error) {
+                document.getElementById('healthResult').innerHTML = 
+                    `<div class="error">❌ Health Check Failed:\n${error.message}</div>`;
+                document.getElementById('status').innerHTML = 'Disconnected';
+                document.getElementById('status').className = 'status disconnected';
+            }
+        }
+
+        async function startSession() {
+            try {
+                const response = await fetch(`${baseUrl}/api/v1.1/voice/start-session`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sport: 'bowling',
+                        initialContext: { test: true }
+                    })
+                });
+                const data = await response.json();
+                sessionId = data.sessionId;
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="success">✅ Session Started:\n${JSON.stringify(data, null, 2)}</div>`;
+                document.getElementById('sessionInfo').innerHTML = `Session ID: ${sessionId}`;
+            } catch (error) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ Start Session Failed:\n${error.message}</div>`;
+            }
+        }
+
+        async function processCommand() {
+            if (!sessionId) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ No active session. Start a session first.</div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${baseUrl}/api/v1.1/voice/process`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId: sessionId,
+                        command: 'test command',
+                        attemptNumber: 1,
+                        timestamp: Date.now()
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="success">✅ Command Processed:\n${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ Process Command Failed:\n${error.message}</div>`;
+            }
+        }
+
+        async function executeWithRetries() {
+            if (!sessionId) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ No active session. Start a session first.</div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${baseUrl}/api/v1.1/voice/execute-with-retries`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId: sessionId,
+                        command: 'test command with retries',
+                        attemptNumber: 1
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="success">✅ Execute with Retries:\n${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ Execute with Retries Failed:\n${error.message}</div>`;
+            }
+        }
+
+        async function playBeep() {
+            try {
+                const response = await fetch(`${baseUrl}/api/v1.1/voice/audio/beep`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pattern: { frequency: 800, duration: 0.3, count: 1 },
+                        volume: 0.8
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="success">✅ Beep Played:\n${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ Play Beep Failed:\n${error.message}</div>`;
+            }
+        }
+
+        async function endSession() {
+            if (!sessionId) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ No active session to end.</div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${baseUrl}/api/v1.1/voice/end-session`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: sessionId })
+                });
+                const data = await response.json();
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="success">✅ Session Ended:\n${JSON.stringify(data, null, 2)}</div>`;
+                sessionId = null;
+                document.getElementById('sessionInfo').innerHTML = '';
+            } catch (error) {
+                document.getElementById('sessionResult').innerHTML = 
+                    `<div class="error">❌ End Session Failed:\n${error.message}</div>`;
+            }
+        }
+
+        // Auto-test health on page load
+        window.onload = function() {
+            testHealth();
+        };
+    </script>
+</body>
+</html>

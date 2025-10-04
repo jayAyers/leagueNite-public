@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultRazorGenerateItems>false</EnableDefaultRazorGenerateItems>
+    <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.0.0" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="StackExchange.Redis" Version="2.9.11" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program-Minimal.cs" />
+    <Compile Include="Controllers/Api/MinimalAuthController.cs" />
+    <Compile Include="Models/**/*.cs" />
+    <Compile Include="DTOs/**/*.cs" />
+    <Compile Include="Data/AuthDbContext.cs" />
+    <Compile Include="Data/LeagueNiteDbContext.cs" />
+    <Compile Include="Data/IndexConfiguration.cs" />
+    <Compile Include="Services/AuthService.cs" />
+    <Compile Include="Services/JwtService.cs" />
+    <Compile Include="Services/EmailService.cs" />
+    <Compile Include="Services/Interfaces.cs" />
+    <Compile Include="Services/Interfaces/IAuthService.cs" />
+    <Compile Include="Services/Interfaces/IJwtService.cs" />
+    <Compile Include="Services/BCryptPasswordHasher.cs" />
+    <Compile Include="Exceptions/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Views/**/*" />
+    <None Remove="wwwroot/**/*" />
+    <None Remove="Controllers/HomeController.cs" />
+    <None Remove="Controllers/AccountController.cs" />
+    <None Remove="Controllers/AdminController.cs" />
+    <None Remove="Controllers/ScoringController.cs" />
+    <None Remove="Controllers/ShopController.cs" />
+    <None Remove="Controllers/SessionsController.cs" />
+    <None Remove="Migrations/**/*" />
+    <None Remove="ViewModels/**/*" />
+    <None Remove="Helpers/**/*" />
+  </ItemGroup>
+
+</Project>

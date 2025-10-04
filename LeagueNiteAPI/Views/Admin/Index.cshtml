@@ -1,0 +1,460 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Administration Dashboard - League Nite";
+}
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="content-container">
+        <!-- Admin Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="header-main">
+                    <div class="brand-logo">⚙️</div>
+                    <div class="header-text">
+                        <h1 class="page-title">Administration Dashboard</h1>
+                        <p class="page-subtitle">System monitoring, testing, and compliance management</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="runSystemTests()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        Run Tests
+                    </button>
+                    <button class="btn btn-primary" onclick="runComplianceCheck()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Compliance Check
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- System Status Overview -->
+        <section class="system-status-section">
+            <div class="section-header">
+                <h2 class="section-title">System Status</h2>
+                <p class="section-subtitle">Real-time system health monitoring</p>
+            </div>
+            <div class="status-grid">
+                <div class="status-card database">
+                    <div class="status-icon">🗄️</div>
+                    <div class="status-content">
+                        <h3 class="status-title">Database</h3>
+                        <div class="status-value @GetStatusClass(Model.SystemStatus.DatabaseStatus)">
+                            @Model.SystemStatus.DatabaseStatus
+                        </div>
+                        <div class="status-meta">Last checked: @Model.SystemStatus.LastChecked.ToString("HH:mm:ss")</div>
+                    </div>
+                </div>
+                <div class="status-card api">
+                    <div class="status-icon">🔗</div>
+                    <div class="status-content">
+                        <h3 class="status-title">API Services</h3>
+                        <div class="status-value @GetStatusClass(Model.SystemStatus.APIStatus)">
+                            @Model.SystemStatus.APIStatus
+                        </div>
+                        <div class="status-meta">Active users: @Model.SystemStatus.ActiveUsers</div>
+                    </div>
+                </div>
+                <div class="status-card signalr">
+                    <div class="status-icon">⚡</div>
+                    <div class="status-content">
+                        <h3 class="status-title">Real-time (SignalR)</h3>
+                        <div class="status-value @GetStatusClass(Model.SystemStatus.SignalRStatus)">
+                            @Model.SystemStatus.SignalRStatus
+                        </div>
+                        <div class="status-meta">Active sessions: @Model.SystemStatus.ActiveSessions</div>
+                    </div>
+                </div>
+                <div class="status-card users">
+                    <div class="status-icon">👥</div>
+                    <div class="status-content">
+                        <h3 class="status-title">User Activity</h3>
+                        <div class="status-value">@Model.UserMetrics.ActiveUsers/@Model.UserMetrics.TotalUsers</div>
+                        <div class="status-meta">New today: @Model.UserMetrics.NewUsersToday</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Test Results -->
+        <section class="test-results-section">
+            <div class="section-header">
+                <h2 class="section-title">Latest Test Results</h2>
+                <p class="section-subtitle">Automated system testing and validation</p>
+            </div>
+            <div class="test-results-container" id="testResultsContainer">
+                @if (Model.TestResults.Any())
+                {
+                    <div class="test-results-grid">
+                        @foreach (var test in Model.TestResults)
+                        {
+                            <div class="test-result-card @GetTestStatusClass(test.Status)">
+                                <div class="test-header">
+                                    <h3 class="test-name">@test.TestName</h3>
+                                    <div class="test-status-badge @GetTestStatusClass(test.Status)">@test.Status</div>
+                                </div>
+                                <div class="test-details">
+                                    <div class="test-duration">Duration: @test.Duration.ToString("F2")s</div>
+                                    <div class="test-timestamp">Last run: @test.LastRun.ToString("MMM dd, HH:mm")</div>
+                                    @if (!string.IsNullOrEmpty(test.Details))
+                                    {
+                                        <div class="test-description">@test.Details</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🧪</div>
+                        <h3 class="empty-state-title">No Test Results</h3>
+                        <p class="empty-state-message">Run system tests to see results here.</p>
+                        <button class="btn btn-primary" onclick="runSystemTests()">Run Tests Now</button>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Compliance Status -->
+        <section class="compliance-section">
+            <div class="section-header">
+                <h2 class="section-title">Compliance Status</h2>
+                <p class="section-subtitle">Bowling league and regulatory compliance monitoring</p>
+            </div>
+            <div class="compliance-container" id="complianceContainer">
+                @if (Model.ComplianceChecks.Any())
+                {
+                    <div class="compliance-grid">
+                        @foreach (var check in Model.ComplianceChecks)
+                        {
+                            <div class="compliance-card @GetComplianceStatusClass(check.Status)">
+                                <div class="compliance-header">
+                                    <h3 class="compliance-check">@check.Check</h3>
+                                    <div class="compliance-status @GetComplianceStatusClass(check.Status)">
+                                        @GetComplianceIcon(check.Status) @check.Status
+                                    </div>
+                                </div>
+                                <div class="compliance-details">
+                                    <div class="compliance-timestamp">Last checked: @check.LastChecked.ToString("MMM dd, HH:mm")</div>
+                                    @if (!string.IsNullOrEmpty(check.Details))
+                                    {
+                                        <div class="compliance-description">@check.Details</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3 class="empty-state-title">No Compliance Data</h3>
+                        <p class="empty-state-message">Run compliance checks to see status here.</p>
+                        <button class="btn btn-primary" onclick="runComplianceCheck()">Run Compliance Check</button>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions-section">
+            <div class="section-header">
+                <h2 class="section-title">Quick Actions</h2>
+            </div>
+            <div class="actions-grid">
+                <a href="/Admin/Testing" class="action-card">
+                    <div class="action-icon">🧪</div>
+                    <h3 class="action-title">Testing Console</h3>
+                    <p class="action-description">Advanced testing and debugging tools</p>
+                </a>
+                <a href="/Admin/Compliance" class="action-card">
+                    <div class="action-icon">📋</div>
+                    <h3 class="action-title">Compliance Dashboard</h3>
+                    <p class="action-description">Detailed compliance monitoring</p>
+                </a>
+                <button class="action-card" onclick="exportSystemReport()">
+                    <div class="action-icon">📊</div>
+                    <h3 class="action-title">Export Report</h3>
+                    <p class="action-description">Generate system status report</p>
+                </button>
+                <button class="action-card" onclick="viewAuditLog()">
+                    <div class="action-icon">📜</div>
+                    <h3 class="action-title">Audit Log</h3>
+                    <p class="action-description">View system audit trail</p>
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // Admin Dashboard JavaScript
+        let testRunning = false;
+        let complianceRunning = false;
+
+        async function runSystemTests() {
+            if (testRunning) return;
+            
+            testRunning = true;
+            const button = document.querySelector('button[onclick="runSystemTests()"]');
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner"></span> Running Tests...';
+
+            try {
+                const response = await fetch('/Admin/RunSystemTests', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateTestResults(data.results);
+                    showNotification('System tests completed successfully', 'success');
+                } else {
+                    showNotification('System tests failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error running tests:', error);
+                showNotification('Error running system tests', 'error');
+            } finally {
+                testRunning = false;
+                button.disabled = false;
+                button.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    Run Tests
+                `;
+            }
+        }
+
+        async function runComplianceCheck() {
+            if (complianceRunning) return;
+            
+            complianceRunning = true;
+            const button = document.querySelector('button[onclick="runComplianceCheck()"]');
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner"></span> Checking Compliance...';
+
+            try {
+                const response = await fetch('/Admin/RunComplianceCheck', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateComplianceResults(data.results);
+                    showNotification('Compliance check completed', 'success');
+                } else {
+                    showNotification('Compliance check failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error running compliance check:', error);
+                showNotification('Error running compliance check', 'error');
+            } finally {
+                complianceRunning = false;
+                button.disabled = false;
+                button.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Compliance Check
+                `;
+            }
+        }
+
+        function updateTestResults(results) {
+            const container = document.getElementById('testResultsContainer');
+            container.innerHTML = generateTestResultsHTML(results);
+        }
+
+        function updateComplianceResults(results) {
+            const container = document.getElementById('complianceContainer');
+            container.innerHTML = generateComplianceHTML(results);
+        }
+
+        function generateTestResultsHTML(results) {
+            if (!results || results.length === 0) {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🧪</div>
+                        <h3 class="empty-state-title">No Test Results</h3>
+                        <p class="empty-state-message">Run system tests to see results here.</p>
+                    </div>
+                `;
+            }
+
+            const resultsHTML = results.map(test => `
+                <div class="test-result-card ${getTestStatusClass(test.status)}">
+                    <div class="test-header">
+                        <h3 class="test-name">${test.testName}</h3>
+                        <div class="test-status-badge ${getTestStatusClass(test.status)}">${test.status}</div>
+                    </div>
+                    <div class="test-details">
+                        <div class="test-duration">Duration: ${test.duration.toFixed(2)}s</div>
+                        <div class="test-timestamp">Just completed</div>
+                        ${test.details ? `<div class="test-description">${test.details}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            return `<div class="test-results-grid">${resultsHTML}</div>`;
+        }
+
+        function generateComplianceHTML(results) {
+            if (!results || results.length === 0) {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3 class="empty-state-title">No Compliance Data</h3>
+                        <p class="empty-state-message">Run compliance checks to see status here.</p>
+                    </div>
+                `;
+            }
+
+            const resultsHTML = results.map(check => `
+                <div class="compliance-card ${getComplianceStatusClass(check.status)}">
+                    <div class="compliance-header">
+                        <h3 class="compliance-check">${check.check}</h3>
+                        <div class="compliance-status ${getComplianceStatusClass(check.status)}">
+                            ${getComplianceIcon(check.status)} ${check.status}
+                        </div>
+                    </div>
+                    <div class="compliance-details">
+                        <div class="compliance-timestamp">Just checked</div>
+                        ${check.details ? `<div class="compliance-description">${check.details}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            return `<div class="compliance-grid">${resultsHTML}</div>`;
+        }
+
+        function getTestStatusClass(status) {
+            switch (status?.toLowerCase()) {
+                case 'pass': return 'status-pass';
+                case 'fail': return 'status-fail';
+                case 'warning': return 'status-warning';
+                default: return 'status-unknown';
+            }
+        }
+
+        function getComplianceStatusClass(status) {
+            switch (status?.toLowerCase()) {
+                case 'compliant': return 'status-compliant';
+                case 'warning': return 'status-warning';
+                case 'error': return 'status-error';
+                default: return 'status-unknown';
+            }
+        }
+
+        function getComplianceIcon(status) {
+            switch (status?.toLowerCase()) {
+                case 'compliant': return '✅';
+                case 'warning': return '⚠️';
+                case 'error': return '❌';
+                default: return '❓';
+            }
+        }
+
+        function exportSystemReport() {
+            showNotification('Exporting system report...', 'info');
+            // Implementation would generate and download report
+        }
+
+        function viewAuditLog() {
+            window.open('/Admin/AuditLog', '_blank');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Auto-refresh status every 30 seconds
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+    </script>
+}
+
+@functions {
+    private string GetStatusClass(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "healthy" or "operational" or "connected" => "status-healthy",
+            "warning" => "status-warning",
+            "error" or "failed" => "status-error",
+            _ => "status-unknown"
+        };
+    }
+
+    private string GetTestStatusClass(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "pass" => "status-pass",
+            "fail" => "status-fail",
+            "warning" => "status-warning",
+            _ => "status-unknown"
+        };
+    }
+
+    private string GetComplianceStatusClass(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "compliant" => "status-compliant",
+            "warning" => "status-warning",
+            "error" => "status-error",
+            _ => "status-unknown"
+        };
+    }
+
+    private string GetComplianceIcon(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "compliant" => "✅",
+            "warning" => "⚠️",
+            "error" => "❌",
+            _ => "❓"
+        };
+    }
+}

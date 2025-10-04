@@ -1,0 +1,431 @@
+@{
+    ViewData["Title"] = "Community";
+}
+
+@section Styles {
+    <style>
+        /* Community Page Styles */
+        .community-container {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%);
+            min-height: 100vh;
+        }
+
+        .league-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+            background: linear-gradient(90deg, var(--gray-800) 0%, var(--gray-700) 100%);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-700);
+        }
+
+        .league-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .league-subtitle {
+            color: var(--gray-300);
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .live-banner {
+            background: linear-gradient(45deg, var(--live-red), #dc2626);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .live-text {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--gray-800);
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray-400);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .current-standings {
+            background: var(--gray-800);
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-100);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .standings-table th,
+        .standings-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-700);
+        }
+
+        .standings-table th {
+            background: var(--gray-700);
+            color: var(--gray-200);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+        }
+
+        .standings-table tr:hover {
+            background: var(--gray-700);
+        }
+
+        .team-rank {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .team-name {
+            font-weight: 600;
+            color: var(--gray-100);
+        }
+
+        .live-match {
+            background: linear-gradient(135deg, var(--gray-800) 0%, var(--gray-700) 100%);
+            border: 2px solid var(--live-red);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .match-teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .team-score {
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .team-name-large {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-100);
+            margin-bottom: 0.5rem;
+        }
+
+        .score-large {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .vs-divider {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-400);
+        }
+
+        .recent-highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .highlight-card {
+            background: var(--gray-800);
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .highlight-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .highlight-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-100);
+            margin-bottom: 0.75rem;
+        }
+
+        .highlight-description {
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        .highlight-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 0.5rem;
+        }
+
+        /* Animations */
+        @@keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .league-title {
+                font-size: 2rem;
+            }
+
+            .match-teams {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .team-score {
+                padding: 0;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+}
+
+<div class="community-container">
+    <div class="container">
+        <!-- League Header -->
+        <div class="league-header">
+            <h1 class="league-title">Monday Night League</h1>
+            <p class="league-subtitle">Arlington Lanes Community Dashboard</p>
+        </div>
+
+        <!-- Live Banner -->
+        <div class="live-banner">
+            <div class="live-text">🔴 LIVE - Match in Progress</div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <span class="stat-number">24</span>
+                <span class="stat-label">Active Teams</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">8</span>
+                <span class="stat-label">Weeks Played</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">192</span>
+                <span class="stat-label">Games Played</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">279</span>
+                <span class="stat-label">High Game</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">745</span>
+                <span class="stat-label">High Series</span>
+            </div>
+        </div>
+
+        <!-- Live Match -->
+        <div class="live-match">
+            <h2 class="section-title">
+                🔴 Live Match
+            </h2>
+            <div class="match-teams">
+                <div class="team-score">
+                    <div class="team-name-large">Strike Force</div>
+                    <div class="score-large">2</div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team-score">
+                    <div class="team-name-large">Pin Crushers</div>
+                    <div class="score-large">1</div>
+                </div>
+            </div>
+            <div style="text-align: center; color: var(--gray-400);">
+                Lane 12 • Game 3 of 3 • Frame 8
+            </div>
+        </div>
+
+        <!-- Current Standings -->
+        <div class="current-standings">
+            <h2 class="section-title">
+                🏆 Current Standings
+            </h2>
+            <table class="standings-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Team</th>
+                        <th>Wins</th>
+                        <th>Losses</th>
+                        <th>Points</th>
+                        <th>Average</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="team-rank">1</td>
+                        <td class="team-name">Strike Force</td>
+                        <td>22</td>
+                        <td>2</td>
+                        <td>44</td>
+                        <td>198.5</td>
+                    </tr>
+                    <tr>
+                        <td class="team-rank">2</td>
+                        <td class="team-name">Thunder Bolts</td>
+                        <td>20</td>
+                        <td>4</td>
+                        <td>40</td>
+                        <td>195.2</td>
+                    </tr>
+                    <tr>
+                        <td class="team-rank">3</td>
+                        <td class="team-name">Pin Crushers</td>
+                        <td>18</td>
+                        <td>6</td>
+                        <td>36</td>
+                        <td>192.8</td>
+                    </tr>
+                    <tr>
+                        <td class="team-rank">4</td>
+                        <td class="team-name">Spare Me</td>
+                        <td>16</td>
+                        <td>8</td>
+                        <td>32</td>
+                        <td>190.1</td>
+                    </tr>
+                    <tr>
+                        <td class="team-rank">5</td>
+                        <td class="team-name">Gutter Gang</td>
+                        <td>14</td>
+                        <td>10</td>
+                        <td>28</td>
+                        <td>187.9</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recent Highlights -->
+        <div class="current-standings">
+            <h2 class="section-title">
+                ⭐ Recent Highlights
+            </h2>
+            <div class="recent-highlights">
+                <div class="highlight-card">
+                    <div class="highlight-title">Perfect Game Alert!</div>
+                    <div class="highlight-description">
+                        Mike Johnson from Strike Force rolled a perfect 300 game last Tuesday night.
+                    </div>
+                    <div class="highlight-score">300</div>
+                </div>
+                <div class="highlight-card">
+                    <div class="highlight-title">High Series Record</div>
+                    <div class="highlight-description">
+                        Sarah Williams set a new league record with an incredible 758 series.
+                    </div>
+                    <div class="highlight-score">758</div>
+                </div>
+                <div class="highlight-card">
+                    <div class="highlight-title">Clutch Performance</div>
+                    <div class="highlight-description">
+                        Thunder Bolts came back from a 2-0 deficit to win 3-2 in a thrilling match.
+                    </div>
+                    <div class="highlight-score">3-2</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-refresh live data every 30 seconds
+            setInterval(updateLiveData, 30000);
+            
+            // Load initial data
+            loadCommunityData();
+        });
+
+        async function loadCommunityData() {
+            try {
+                // This would connect to your API
+                // const response = await fetch('/api/community/data');
+                // const data = await response.json();
+                
+                console.log('Community data loaded');
+            } catch (error) {
+                console.error('Error loading community data:', error);
+            }
+        }
+
+        async function updateLiveData() {
+            try {
+                // Update live match scores and standings
+                console.log('Updating live data...');
+            } catch (error) {
+                console.error('Error updating live data:', error);
+            }
+        }
+    </script>
+}

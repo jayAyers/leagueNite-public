@@ -1,0 +1,210 @@
+version: '3.8'
+
+services:
+  # VoiceUIService
+  voice-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voice-service
+    ports:
+      - "4006:80"
+      - "4007:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80;https://+:443
+      - ConnectionStrings__VoiceServiceConnection=Host=postgres;Database=voice_service;Username=postgres;Password=password
+      - ConnectionStrings__Redis=redis:6379
+      - Jwt__Key=your-super-secret-jwt-key-here-minimum-32-characters
+      - Jwt__Issuer=VoiceUIService
+      - Jwt__Audience=LeagueNitePlatform
+      - Services__AuthService=http://auth-service:4000
+      - Services__UserService=http://user-service:4001
+      - Services__NotificationService=http://notification-service:4002
+      - Services__ContentService=http://content-service:4004
+      - Services__AnalyticsService=http://analytics-service:4005
+      - VoiceService__SpeechRecognition__Provider=Google
+      - VoiceService__SpeechRecognition__ApiKey=${GOOGLE_SPEECH_API_KEY}
+      - VoiceService__TextToSpeech__Provider=Google
+      - VoiceService__TextToSpeech__ApiKey=${GOOGLE_TTS_API_KEY}
+      - VoiceService__NLP__Provider=OpenAI
+      - VoiceService__NLP__ApiKey=${OPENAI_API_KEY}
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./audio:/app/audio
+    networks:
+      - voice-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: voice-postgres
+    environment:
+      - POSTGRES_DB=voice_service
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - voice-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: voice-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - voice-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # RabbitMQ (for async processing)
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: voice-rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=voice_user
+      - RABBITMQ_DEFAULT_PASS=voice_password
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - voice-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Prometheus (for monitoring)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: voice-prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - voice-network
+    restart: unless-stopped
+
+  # Grafana (for visualization)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: voice-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - voice-network
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+  # Elasticsearch (for logging)
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
+    container_name: voice-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9201:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - voice-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Kibana (for log visualization)
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.8.0
+    container_name: voice-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5602:5601"
+    networks:
+      - voice-network
+    restart: unless-stopped
+    depends_on:
+      - elasticsearch
+
+  # Filebeat (for log collection)
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.8.0
+    container_name: voice-filebeat
+    user: root
+    volumes:
+      - ./logs:/var/log/voice-service:ro
+      - ./monitoring/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - voice-network
+    restart: unless-stopped
+    depends_on:
+      - elasticsearch
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  prometheus_data:
+  grafana_data:
+  elasticsearch_data:
+
+networks:
+  voice-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16 

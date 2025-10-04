@@ -1,0 +1,484 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile - League Nite";
+}
+
+@section Styles {
+    <style>
+        /* Profile Page Styles */
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #e50914 0%, #1e40af 100%);
+            border-radius: 1rem;
+            padding: 3rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .profile-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-email {
+            font-size: 1.125rem;
+            opacity: 0.9;
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .profile-section {
+            background: var(--bg-card, #ffffff);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-light, #e5e7eb);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary, #1a1a1a);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-icon {
+            font-size: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary, #1a1a1a);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-light, #e5e7eb);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg-input, #ffffff);
+            box-sizing: border-box;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #e50914;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+        }
+
+        .form-input:disabled {
+            background: #f9fafb;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .form-input.input-validation-error {
+            border-color: #ef4444;
+        }
+
+        .text-danger {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(229, 9, 20, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #e50914;
+            border: 2px solid #e50914;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            background: #e50914;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary, #f8fafc);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-light, #e5e7eb);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e50914;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6b7280);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .action-card {
+            background: var(--bg-card, #ffffff);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-light, #e5e7eb);
+            text-decoration: none;
+            color: var(--text-primary, #1a1a1a);
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #e50914;
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .action-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary, #6b7280);
+            line-height: 1.4;
+        }
+
+        @@media (max-width: 768px) {
+            .profile-container {
+                padding: 1rem;
+            }
+
+            .profile-header {
+                padding: 2rem;
+            }
+
+            .profile-name {
+                font-size: 2rem;
+            }
+
+            .profile-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .profile-section {
+                padding: 1.5rem;
+            }
+
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading state */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @@keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+}
+
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            👤
+        </div>
+        <h1 class="profile-name">@Model.FirstName @Model.LastName</h1>
+        <p class="profile-email">@Model.Email</p>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="profile-content">
+        <!-- Personal Information -->
+        <div class="profile-section">
+            <h2 class="section-title">
+                <span class="section-icon">👤</span>
+                Personal Information
+            </h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                </div>
+            }
+
+            <form asp-action="Profile" method="post" id="profileForm">
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <input asp-for="Email" class="form-input" disabled />
+                    <span class="text-danger">Email cannot be changed. Contact support if needed.</span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FirstName" class="form-label">First Name</label>
+                    <input asp-for="FirstName" class="form-input" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="LastName" class="form-label">Last Name</label>
+                    <input asp-for="LastName" class="form-input" autocomplete="family-name" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" class="form-input" autocomplete="tel" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn-primary" id="saveButton">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+
+        <!-- Account Security -->
+        <div class="profile-section">
+            <h2 class="section-title">
+                <span class="section-icon">🔒</span>
+                Account Security
+            </h2>
+
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <span class="stat-value">●●●●</span>
+                    <span class="stat-label">Password</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">✓</span>
+                    <span class="stat-label">Verified</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">🔐</span>
+                    <span class="stat-label">Secure</span>
+                </div>
+            </div>
+
+            <a asp-action="ChangePassword" class="btn-secondary">
+                Change Password
+            </a>
+
+            <div style="margin-top: 2rem;">
+                <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">
+                    Security Settings
+                </h4>
+                <div style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
+                    <p style="margin-bottom: 0.75rem;">• Password last changed: 30 days ago</p>
+                    <p style="margin-bottom: 0.75rem;">• Account created: January 2024</p>
+                    <p style="margin-bottom: 0;">• Last login: Today at 2:30 PM</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="/Home/Dashboard" class="action-card">
+            <span class="action-icon">📊</span>
+            <h3 class="action-title">View Dashboard</h3>
+            <p class="action-description">Check your bowling statistics and recent activity</p>
+        </a>
+
+        <a href="/Sessions" class="action-card">
+            <span class="action-icon">🎳</span>
+            <h3 class="action-title">My Sessions</h3>
+            <p class="action-description">Manage your bowling sessions and leagues</p>
+        </a>
+
+        <a href="/Shop" class="action-card">
+            <span class="action-icon">🛒</span>
+            <h3 class="action-title">Pro Shop</h3>
+            <p class="action-description">Browse equipment and bowling accessories</p>
+        </a>
+
+        <a href="/Live/Watch" class="action-card">
+            <span class="action-icon">📺</span>
+            <h3 class="action-title">Watch Live</h3>
+            <p class="action-description">Stream live tournaments and matches</p>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('profileForm');
+            const button = document.getElementById('saveButton');
+            
+            form.addEventListener('submit', function() {
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner"></span>Updating...';
+                form.classList.add('loading');
+            });
+
+            // Form validation styling
+            const inputs = document.querySelectorAll('.form-input:not([disabled])');
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (this.value.trim() === '' && this.hasAttribute('required')) {
+                        this.classList.add('input-validation-error');
+                    } else {
+                        this.classList.remove('input-validation-error');
+                    }
+                });
+
+                input.addEventListener('input', function() {
+                    this.classList.remove('input-validation-error');
+                });
+            });
+
+            // Auto-dismiss success message
+            const successAlert = document.querySelector('.alert-success');
+            if (successAlert) {
+                setTimeout(() => {
+                    successAlert.style.opacity = '0';
+                    setTimeout(() => {
+                        successAlert.remove();
+                    }, 300);
+                }, 5000);
+            }
+        });
+    </script>
+}

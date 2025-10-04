@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Installation Debug</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        h1 { color: #dc2626; }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #2a2a2a;
+            border-left: 4px solid #333;
+        }
+        .pass {
+            border-color: #22c55e;
+            background: #14532d;
+        }
+        .fail {
+            border-color: #ef4444;
+            background: #7f1d1d;
+        }
+        .info {
+            border-color: #3b82f6;
+            background: #1e3a8a;
+        }
+        button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:hover { background: #991b1b; }
+        #log {
+            background: #0a0a0a;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .icon-check {
+            display: inline-block;
+            margin: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏆 LeagueNite PWA Installation Debug</h1>
+
+    <div id="status"></div>
+
+    <button onclick="checkPWA()">Run PWA Checks</button>
+    <button onclick="promptInstall()">Trigger Install Prompt</button>
+    <button onclick="clearCaches()">Clear All Caches</button>
+    <button onclick="unregisterSW()">Unregister Service Worker</button>
+
+    <h2>Debug Log</h2>
+    <div id="log"></div>
+
+    <h2>Icon Tests</h2>
+    <div id="iconTests"></div>
+
+    <script>
+        const log = (msg, type = 'info') => {
+            const logEl = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#ef4444' : type === 'success' ? '#22c55e' : '#3b82f6';
+            logEl.innerHTML += `<div style="color: ${color}">[${time}] ${msg}</div>`;
+            logEl.scrollTop = logEl.scrollHeight;
+        };
+
+        const addStatus = (label, pass, detail = '') => {
+            const statusEl = document.getElementById('status');
+            const className = pass ? 'pass' : 'fail';
+            const icon = pass ? '✅' : '❌';
+            statusEl.innerHTML += `
+                <div class="status ${className}">
+                    ${icon} ${label}
+                    ${detail ? `<br><small>${detail}</small>` : ''}
+                </div>
+            `;
+        };
+
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            log('Install prompt captured! You can now trigger installation.', 'success');
+            addStatus('Install Prompt Available', true, 'beforeinstallprompt event fired');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            log('PWA was installed!', 'success');
+            deferredPrompt = null;
+        });
+
+        async function checkPWA() {
+            document.getElementById('status').innerHTML = '';
+            log('Starting PWA checks...', 'info');
+
+            // Check HTTPS
+            const isSecure = location.protocol === 'https:' || location.hostname === 'localhost';
+            addStatus('HTTPS/Localhost', isSecure, `Protocol: ${location.protocol}, Host: ${location.hostname}`);
+
+            // Check Service Worker
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    if (registration) {
+                        addStatus('Service Worker', true, `Scope: ${registration.scope}, State: ${registration.active ? 'Active' : 'Installing'}`);
+                        log(`SW Version: ${registration.active?.scriptURL}`, 'info');
+                    } else {
+                        addStatus('Service Worker', false, 'No service worker registered');
+                        // Try to register
+                        log('Attempting to register service worker...', 'info');
+                        try {
+                            const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                            log('Service worker registered!', 'success');
+                            addStatus('Service Worker (after registration)', true, `Registered at: ${reg.scope}`);
+                        } catch (regError) {
+                            log(`SW Registration Error: ${regError.message}`, 'error');
+                            log(`SW Registration Stack: ${regError.stack}`, 'error');
+
+                            // Try to fetch the service worker file to check if it exists
+                            try {
+                                const swResponse = await fetch('/sw.js');
+                                log(`SW File Status: ${swResponse.status} ${swResponse.statusText}`, swResponse.ok ? 'info' : 'error');
+                                if (swResponse.ok) {
+                                    const swText = await swResponse.text();
+                                    log(`SW File Size: ${swText.length} bytes`, 'info');
+                                    // Check for syntax errors
+                                    try {
+                                        new Function(swText);
+                                        log('SW Syntax: Valid JavaScript', 'success');
+                                    } catch (syntaxError) {
+                                        log(`SW Syntax Error: ${syntaxError.message}`, 'error');
+                                    }
+                                }
+                            } catch (fetchError) {
+                                log(`SW Fetch Error: ${fetchError.message}`, 'error');
+                            }
+                        }
+                    }
+                } catch (e) {
+                    addStatus('Service Worker', false, e.message);
+                    log(`SW Error: ${e.message}`, 'error');
+                    log(`SW Stack: ${e.stack}`, 'error');
+                }
+            } else {
+                addStatus('Service Worker', false, 'Not supported');
+            }
+
+            // Check Manifest
+            try {
+                const manifestResponse = await fetch('/manifest.json');
+                if (manifestResponse.ok) {
+                    const manifest = await manifestResponse.json();
+                    addStatus('Manifest Found', true, `Name: ${manifest.name}`);
+
+                    // Check required fields
+                    const required = ['name', 'short_name', 'icons', 'start_url', 'display'];
+                    required.forEach(field => {
+                        const hasField = manifest[field] !== undefined;
+                        addStatus(`Manifest: ${field}`, hasField, hasField ? JSON.stringify(manifest[field]).substring(0, 50) : 'Missing');
+                    });
+
+                    // Check for maskable icon
+                    const hasMaskable = manifest.icons?.some(icon =>
+                        icon.purpose?.includes('maskable')
+                    );
+                    addStatus('Maskable Icon', hasMaskable, hasMaskable ? 'Found maskable icon' : 'No maskable icon found');
+
+                    // Check icon sizes
+                    const has192 = manifest.icons?.some(icon => icon.sizes === '192x192');
+                    const has512 = manifest.icons?.some(icon => icon.sizes === '512x512');
+                    addStatus('192x192 Icon', has192, has192 ? 'Found' : 'Missing');
+                    addStatus('512x512 Icon', has512, has512 ? 'Found' : 'Missing');
+
+                    log(`Total icons: ${manifest.icons?.length || 0}`, 'info');
+                } else {
+                    addStatus('Manifest Found', false, `HTTP ${manifestResponse.status}`);
+                }
+            } catch (e) {
+                addStatus('Manifest Found', false, e.message);
+                log(`Manifest Error: ${e.message}`, 'error');
+            }
+
+            // Check if already installed
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                addStatus('Installation Status', true, 'Already installed (running in standalone)');
+            } else {
+                addStatus('Installation Status', false, 'Not installed yet');
+            }
+
+            // Test icon loading
+            testIcons();
+
+            // Check browser
+            const ua = navigator.userAgent;
+            const browser = ua.match(/Chrome/) ? 'Chrome' :
+                          ua.match(/Safari/) && !ua.match(/Chrome/) ? 'Safari' :
+                          ua.match(/Firefox/) ? 'Firefox' : 'Other';
+            addStatus('Browser', true, `${browser} - ${ua.substring(0, 50)}...`);
+
+            // Check if install prompt is available
+            if (deferredPrompt) {
+                addStatus('Install Prompt Ready', true, 'Can trigger installation');
+            } else {
+                addStatus('Install Prompt Ready', false, 'Waiting for beforeinstallprompt event');
+            }
+
+            log('PWA checks complete!', 'success');
+        }
+
+        function testIcons() {
+            const iconTests = document.getElementById('iconTests');
+            const sizes = ['192x192', '512x512', '96x96', '72x72'];
+
+            iconTests.innerHTML = '<h3>Loading Icon Tests:</h3>';
+            sizes.forEach(size => {
+                const img = document.createElement('img');
+                img.src = `/icon-${size}.png`;
+                img.width = 48;
+                img.height = 48;
+                img.className = 'icon-check';
+                img.onload = () => {
+                    log(`Icon ${size} loaded successfully`, 'success');
+                };
+                img.onerror = () => {
+                    log(`Icon ${size} failed to load`, 'error');
+                };
+                iconTests.appendChild(img);
+                iconTests.innerHTML += `<span>${size}</span><br>`;
+            });
+        }
+
+        async function promptInstall() {
+            if (!deferredPrompt) {
+                log('No install prompt available. The app might already be installed or criteria not met.', 'error');
+                return;
+            }
+
+            log('Showing install prompt...', 'info');
+            deferredPrompt.prompt();
+
+            const { outcome } = await deferredPrompt.userChoice;
+            log(`User choice: ${outcome}`, outcome === 'accepted' ? 'success' : 'info');
+
+            deferredPrompt = null;
+        }
+
+        async function clearCaches() {
+            if ('caches' in window) {
+                const names = await caches.keys();
+                await Promise.all(names.map(name => caches.delete(name)));
+                log(`Cleared ${names.length} caches: ${names.join(', ')}`, 'success');
+            } else {
+                log('Cache API not supported', 'error');
+            }
+        }
+
+        async function unregisterSW() {
+            if ('serviceWorker' in navigator) {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                for (let registration of registrations) {
+                    await registration.unregister();
+                    log(`Unregistered SW: ${registration.scope}`, 'success');
+                }
+            }
+        }
+
+        // Auto-run checks on load
+        window.addEventListener('load', () => {
+            setTimeout(checkPWA, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/* Custom scrollbar styling for game selection */
+.game-selection-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.game-selection-scroll::-webkit-scrollbar-track {
+  background: #1e293b;
+  border-radius: 3px;
+}
+
+.game-selection-scroll::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 3px;
+}
+
+.game-selection-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}

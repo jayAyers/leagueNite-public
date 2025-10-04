@@ -1,0 +1,7 @@
+{
+  "authServiceUrl": "http://localhost:5000",
+  "mainApiUrl": "http://localhost:7003",
+  "apiBaseUrl": "http://localhost:5000"
+}
+
+

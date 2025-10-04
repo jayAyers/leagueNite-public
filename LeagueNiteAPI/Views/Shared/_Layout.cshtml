@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e50914">
+    <meta name="description" content="League Nite - Professional Bowling League Management System">
+    <meta name="keywords" content="bowling, league, management, scoring, tournaments, statistics">
+    <meta name="author" content="League Nite">
+    <title>@ViewData["Title"]</title>
+    
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Josefin+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link href="~/css/league-nite-complete.css" rel="stylesheet" />
+    <link href="~/css/auth.css" rel="stylesheet" />
+    @await RenderSectionAsync("Styles", required: false)
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/images/favicon.ico">
+    
+    <!-- Anti-CSRF Token -->
+    @Html.AntiForgeryToken()
+</head>
+<body data-authenticated="@User.Identity.IsAuthenticated.ToString().ToLower()"
+      data-user-role="@(User.Identity.IsAuthenticated ? (User.IsInRole("Admin") ? "admin" : User.IsInRole("League Manager") ? "manager" : "player") : "guest")"
+      data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">LEAGUE NITE</a>
+            
+            <div class="navbar-nav">
+                <a href="/" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">Home</a>
+                <a href="/Sessions" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Sessions" ? "active" : "")">Sessions</a>
+                <a href="/Scoring/Live" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Scoring" ? "active" : "")">Scoring</a>
+                <a href="/Shop" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Shop" ? "active" : "")">Shop</a>
+            </div>
+            
+            <div class="navbar-actions">
+                <button class="btn btn-ghost panel-trigger-btn" onclick="toggleLeftPanel()" title="Quick Actions">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/>
+                    </svg>
+                </button>
+                <a href="/Live/Watch" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    Watch Live
+                </a>
+                
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <!-- Authenticated User Menu -->
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a href="/Admin" class="btn btn-ghost" title="Admin Dashboard">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                            </svg>
+                            Admin
+                        </a>
+                    }
+                    
+                    <div class="user-menu-dropdown">
+                        <button class="btn btn-ghost user-menu-trigger" onclick="toggleUserMenu()" title="User Menu">
+                            <div class="user-avatar">
+                                <span>@User.Identity.Name?.Substring(0, 1).ToUpper()</span>
+                            </div>
+                            <span class="user-name">@User.Identity.Name</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7 10l5 5 5-5z"/>
+                            </svg>
+                        </button>
+                        
+                        <div class="user-menu-content" id="userMenuContent">
+                            <a href="/Home/Dashboard" class="menu-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                                </svg>
+                                Dashboard
+                            </a>
+                            <a href="/Auth/Profile" class="menu-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                </svg>
+                                Profile
+                            </a>
+                            <a href="/Sessions" class="menu-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                My Sessions
+                            </a>
+                            <div class="menu-divider"></div>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                                <button type="submit" class="menu-item logout-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                                    </svg>
+                                    Sign Out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <!-- Guest User Actions -->
+                    <a href="/Account/Login" class="btn btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                        Login
+                    </a>
+                    <a href="/Account/Register" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        </svg>
+                        Sign Up
+                    </a>
+                }
+                
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 12h18m-9 6H3m15-12H3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Live Scores Ticker -->
+    <div class="scores-ticker">
+        <div class="ticker-content">
+            <div class="ticker-item">
+                <span class="live-indicator">LIVE</span>
+                <span>Monday Night League: Strike Force vs Pin Crushers</span>
+                <span class="font-bold">2-1</span>
+            </div>
+            <div class="ticker-item">
+                <span>Tournament Update:</span>
+                <span>Regional Finals this weekend</span>
+            </div>
+            <div class="ticker-item">
+                <span>Breaking:</span>
+                <span>New League Nite Season Registration Open</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        @RenderBody()
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/js/signalr/signalr.min.js"></script>
+    <script src="~/js/league-nite.js"></script>
+    <script>
+        // Global authentication and user data
+        window.LeagueNite = {
+            user: {
+                isAuthenticated: @User.Identity.IsAuthenticated.ToString().ToLower(),
+                name: '@Html.Raw(User.Identity.IsAuthenticated ? User.Identity.Name : "")',
+                role: '@Html.Raw(User.Identity.IsAuthenticated ? (User.IsInRole("Admin") ? "admin" : User.IsInRole("League Manager") ? "manager" : "player") : "guest")',
+                isAdmin: @User.IsInRole("Admin").ToString().ToLower()
+            },
+            api: {
+                baseUrl: window.location.origin + '/api'
+            }
+        };
+
+        // Authentication helper functions
+        function isAuthenticated() {
+            return window.LeagueNite.user.isAuthenticated;
+        }
+
+        function isAdmin() {
+            return window.LeagueNite.user.isAdmin;
+        }
+
+        function getUserRole() {
+            return window.LeagueNite.user.role;
+        }
+
+        function getAuthHeaders() {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            const csrfToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+            if (csrfToken) {
+                headers['RequestVerificationToken'] = csrfToken;
+            }
+            
+            return headers;
+        }
+
+        // User menu functionality
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenuContent');
+            menu.classList.toggle('show');
+        }
+
+        function toggleMobileMenu() {
+            const nav = document.querySelector('.navbar-nav');
+            nav.classList.toggle('mobile-open');
+        }
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.querySelector('.user-menu-dropdown');
+            const userMenuContent = document.getElementById('userMenuContent');
+            
+            if (userMenu && !userMenu.contains(event.target)) {
+                userMenuContent?.classList.remove('show');
+            }
+        });
+
+        // Theme management
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+        });
+
+        // Performance monitoring
+        window.addEventListener('load', function() {
+            if ('performance' in window) {
+                const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
+                console.log(`Page load time: ${loadTime}ms`);
+                
+                // Report to analytics if available
+                if (window.gtag) {
+                    gtag('event', 'page_load_time', {
+                        'event_category': 'Performance',
+                        'value': loadTime
+                    });
+                }
+            }
+        });
+    </script>
+    
+    <!-- LeagueNite API Integration -->
+    <script src="~/js/league-nite-api-integration.js"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker registration failed');
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

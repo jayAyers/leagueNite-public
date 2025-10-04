@@ -1,0 +1,76 @@
+{
+  "matchId": "fresh-league-match-001",
+  "matchType": "league",
+  "totalGames": 3,
+  "date": "2025-01-27",
+  "location": "Strike Zone Lanes",
+  "league": "Monday Night Mixed",
+  "week": 4,
+  "players": [
+    {
+      "id": "1",
+      "name": "Alex Chen",
+      "initials": "AC",
+      "handicap": 12,
+      "average": 185,
+      "isRegistered": true,
+      "games": [null, null, null],
+      "scratch": 0,
+      "hdcpTotal": 0,
+      "total": 0
+    },
+    {
+      "id": "2", 
+      "name": "Sarah Johnson",
+      "initials": "SJ",
+      "handicap": 18,
+      "average": 165,
+      "isRegistered": false,
+      "games": [null, null, null],
+      "scratch": 0,
+      "hdcpTotal": 0,
+      "total": 0
+    },
+    {
+      "id": "3",
+      "name": "Mike Rodriguez", 
+      "initials": "MR",
+      "handicap": 24,
+      "average": 145,
+      "isRegistered": true,
+      "games": [null, null, null],
+      "scratch": 0,
+      "hdcpTotal": 0,
+      "total": 0
+    },
+    {
+      "id": "4",
+      "name": "Emily Davis",
+      "initials": "ED", 
+      "handicap": 30,
+      "average": 125,
+      "isRegistered": false,
+      "games": [null, null, null],
+      "scratch": 0,
+      "hdcpTotal": 0,
+      "total": 0
+    },
+    {
+      "id": "5",
+      "name": "David Wilson",
+      "initials": "DW",
+      "handicap": 6,
+      "average": 195,
+      "isRegistered": true,
+      "games": [null, null, null],
+      "scratch": 0,
+      "hdcpTotal": 0,
+      "total": 0
+    }
+  ],
+  "fullSeriesTotals": {
+    "scratch": 0,
+    "handicap": 90,
+    "total": 90
+  }
+}

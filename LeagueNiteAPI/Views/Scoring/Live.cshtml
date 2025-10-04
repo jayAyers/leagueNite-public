@@ -1,0 +1,336 @@
+@model ScoringLiveViewModel
+@{
+    ViewData["Title"] = "Live Scoring - " + Model.SessionName;
+}
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="content-container">
+        <!-- Header Section -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="header-main">
+                    <div class="brand-logo">🎳</div>
+                    <div class="header-text">
+                        <h1 class="page-title">@Model.SessionName</h1>
+                        <p class="page-subtitle">Live scoring and real-time updates</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="toggleScoreboard()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 3h18v18H3V3zm16 16V5H5v14h14z"/>
+                        </svg>
+                        Scoreboard
+                    </button>
+                    @if (Model.IsScorekeeper)
+                    {
+                        <button class="btn btn-primary" onclick="openScoringModal()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                            </svg>
+                            Add Score
+                        </button>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <!-- Live Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-indicator live"></span>
+                <span class="status-text">Live Session</span>
+            </div>
+            <div class="status-item">
+                <span class="status-text">Players: @Model.Players.Count</span>
+            </div>
+            <div class="status-item">
+                <span class="status-text">Connected: @Model.Players.Count(p => p.IsOnline)</span>
+            </div>
+        </div>
+
+        <!-- Scoreboard Table -->
+        <section class="scoreboard-section">
+            <div class="data-table">
+                <div class="table-header">
+                    <h2 class="table-title">Current Scores</h2>
+                    <p class="table-subtitle">Live game progress</p>
+                </div>
+                <table class="scoring-table">
+                    <thead>
+                        <tr>
+                            <th class="player-column">Player</th>
+                            <th>Game 1</th>
+                            <th>Game 2</th>
+                            <th>Game 3</th>
+                            <th>Total</th>
+                            <th>Average</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var player in Model.Players.OrderByDescending(p => Model.Games.Where(g => g.PlayerName == p.Name).Sum(g => g.TotalScore)))
+                        {
+                            var playerGames = Model.Games.Where(g => g.PlayerName == player.Name).ToList();
+                            var totalScore = playerGames.Sum(g => g.TotalScore);
+                            var average = playerGames.Count > 0 ? totalScore / (decimal)playerGames.Count : 0;
+                            
+                            <tr>
+                                <td class="player-name">
+                                    <div class="player-info">
+                                        <span class="player-avatar">@(player.Name.Split(' ').Select(n => n[0]).Take(2).Aggregate("", (a, b) => a + b))</span>
+                                        <span class="name">@player.Name</span>
+                                        @if (player.IsOnline)
+                                        {
+                                            <span class="online-indicator" title="Online"></span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @{
+                                        var game1 = playerGames.FirstOrDefault();
+                                        var game1Score = game1?.TotalScore ?? 0;
+                                        var isGame1Winner = Model.Games.Where(g => playerGames.Count > 0).Max(g => g.TotalScore) == game1Score && game1Score > 0;
+                                    }
+                                    <span class="score-cell @(isGame1Winner ? "winner" : "")" onclick="editScore(this, '@player.Name', 'Game 1', @(game1?.Id ?? 0))">
+                                        @(game1Score > 0 ? game1Score.ToString() : "-")
+                                    </span>
+                                </td>
+                                <td>
+                                    @{
+                                        var game2 = playerGames.Skip(1).FirstOrDefault();
+                                        var game2Score = game2?.TotalScore ?? 0;
+                                        var isGame2Winner = playerGames.Count > 1 && Model.Games.Where(g => playerGames.Count > 1).Max(g => g.TotalScore) == game2Score && game2Score > 0;
+                                    }
+                                    <span class="score-cell @(isGame2Winner ? "winner" : "")" onclick="editScore(this, '@player.Name', 'Game 2', @(game2?.Id ?? 0))">
+                                        @(game2Score > 0 ? game2Score.ToString() : "-")
+                                    </span>
+                                </td>
+                                <td>
+                                    @{
+                                        var game3 = playerGames.Skip(2).FirstOrDefault();
+                                        var game3Score = game3?.TotalScore ?? 0;
+                                        var isGame3Winner = playerGames.Count > 2 && Model.Games.Where(g => playerGames.Count > 2).Max(g => g.TotalScore) == game3Score && game3Score > 0;
+                                    }
+                                    <span class="score-cell @(isGame3Winner ? "winner" : "") @(game3Score == 0 ? "empty" : "")" onclick="editScore(this, '@player.Name', 'Game 3', @(game3?.Id ?? 0))">
+                                        @(game3Score > 0 ? game3Score.ToString() : "-")
+                                    </span>
+                                </td>
+                                <td class="total-score">@totalScore</td>
+                                <td class="average-score">@average.ToString("F1")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Player Cards -->
+        <section class="players-section">
+            <div class="section-header">
+                <h2 class="section-title">Players</h2>
+                @if (Model.IsScorekeeper)
+                {
+                    <button class="btn btn-secondary" onclick="showAddPlayerModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        </svg>
+                        Add Player
+                    </button>
+                }
+            </div>
+            <div class="player-grid">
+                @foreach (var player in Model.Players)
+                {
+                    var playerGames = Model.Games.Where(g => g.PlayerName == player.Name).ToList();
+                    var totalScore = playerGames.Sum(g => g.TotalScore);
+                    var average = playerGames.Count > 0 ? totalScore / (decimal)playerGames.Count : 0;
+                    var rank = Model.Players.OrderByDescending(p => Model.Games.Where(g => g.PlayerName == p.Name).Sum(g => g.TotalScore)).ToList().IndexOf(player) + 1;
+                    var rankSuffix = rank == 1 ? "st" : rank == 2 ? "nd" : rank == 3 ? "rd" : "th";
+                    
+                    <div class="player-card">
+                        <div class="player-header">
+                            <div class="player-info">
+                                <div class="player-avatar">@(player.Name.Split(' ').Select(n => n[0]).Take(2).Aggregate("", (a, b) => a + b))</div>
+                                <div class="player-details">
+                                    <h3>@player.Name</h3>
+                                    <div class="player-meta">
+                                        @if (player.IsOnline)
+                                        {
+                                            <span class="online-status">Online</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="offline-status">Offline</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            @if (Model.IsScorekeeper)
+                            {
+                                <div class="player-actions">
+                                    <button class="btn btn-secondary btn-small" onclick="editPlayer('@player.Name')">Edit</button>
+                                </div>
+                            }
+                        </div>
+                        <div class="player-stats">
+                            <div class="player-stat">
+                                <div class="player-stat-value">@totalScore</div>
+                                <div class="player-stat-label">Total Score</div>
+                            </div>
+                            <div class="player-stat">
+                                <div class="player-stat-value">@average.ToString("F0")</div>
+                                <div class="player-stat-label">Average</div>
+                            </div>
+                            <div class="player-stat">
+                                <div class="player-stat-value">@playerGames.Count</div>
+                                <div class="player-stat-label">Games</div>
+                            </div>
+                            <div class="player-stat">
+                                <div class="player-stat-value">@rank@rankSuffix</div>
+                                <div class="player-stat-label">Rank</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/signalr/signalr.min.js"></script>
+    <script>
+        let connection;
+        let sessionId = @Model.SessionId;
+        
+        // Initialize SignalR connection
+        async function initializeConnection() {
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl("/hubs/scoring", {
+                    accessTokenFactory: () => localStorage.getItem('authToken')
+                })
+                .build();
+
+            // Handle score updates
+            connection.on("ScoreUpdated", function (data) {
+                updateScoreDisplay(data);
+                console.log("Score updated:", data);
+            });
+
+            // Handle player joined
+            connection.on("PlayerJoined", function (player) {
+                addPlayerToDisplay(player);
+                console.log("Player joined:", player);
+            });
+
+            try {
+                await connection.start();
+                await connection.invoke("JoinSessionGroup", sessionId);
+                console.log("SignalR Connected to session:", sessionId);
+            } catch (err) {
+                console.error("SignalR Connection failed:", err);
+            }
+        }
+
+        // Scoring functions
+        function editScore(element, playerName, gameLabel, gameId) {
+            @if (Model.IsScorekeeper)
+            {
+                @:if (gameId === 0) {
+                    @:// Create new game
+                    @:createNewGame(playerName, gameLabel);
+                @:} else {
+                    @:// Edit existing game
+                    @:openScoringModal(playerName, gameLabel, gameId);
+                @:}
+            }
+        }
+
+        function openScoringModal(playerName = '', gameLabel = '', gameId = 0) {
+            // Open scoring interface modal
+            console.log('Opening scoring modal:', playerName, gameLabel, gameId);
+            // Implementation would show a modal with frame-by-frame scoring
+        }
+
+        function createNewGame(playerName, gameLabel) {
+            // Create new game via API
+            fetch('/api/sessions/@Model.SessionId/games', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    playerName: playerName,
+                    gameLabel: gameLabel
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    openScoringModal(playerName, gameLabel, data.gameId);
+                }
+            });
+        }
+
+        function updateScoreDisplay(scoreData) {
+            // Update the live scoreboard
+            location.reload(); // Simple refresh for now
+        }
+
+        function addPlayerToDisplay(player) {
+            // Add new player to the display
+            location.reload(); // Simple refresh for now
+        }
+
+        function showAddPlayerModal() {
+            // Show add player modal
+            const playerName = prompt('Enter player name:');
+            if (playerName && playerName.trim()) {
+                addPlayer(playerName.trim());
+            }
+        }
+
+        function addPlayer(playerName) {
+            fetch('/api/sessions/@Model.SessionId/players', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    playerName: playerName
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Failed to add player: ' + data.message);
+                }
+            });
+        }
+
+        function editPlayer(playerName) {
+            console.log('Edit player:', playerName);
+        }
+
+        function toggleScoreboard() {
+            console.log('Toggle scoreboard view');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeConnection();
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (connection) {
+                connection.stop();
+            }
+        });
+    </script>
+}

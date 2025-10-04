@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🏆 Create Real PNG Icons</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        button { padding: 15px 25px; margin: 10px; background: #dc2626; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #991b1b; }
+        .status { margin: 10px 0; padding: 10px; background: #e7f3ff; border-radius: 5px; }
+        canvas { border: 1px solid #ccc; margin: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 Create Real PWA PNG Icons</h1>
+        <p>This will generate actual PNG files from your SVG and download them.</p>
+        
+        <button onclick="generateAndDownloadAll()">🚀 Generate & Download All PNG Icons</button>
+        
+        <div id="status" class="status">Ready to generate icons...</div>
+        
+        <div id="progress"></div>
+    </div>
+
+    <script>
+        const iconSizes = [
+            { size: 192, name: 'icon-192x192.png' },
+            { size: 512, name: 'icon-512x512.png' },
+            { size: 180, name: 'icon-180x180.png' },
+            { size: 152, name: 'icon-152x152.png' },
+            { size: 144, name: 'icon-144x144.png' },
+            { size: 120, name: 'icon-120x120.png' },
+            { size: 114, name: 'icon-114x114.png' },
+            { size: 76, name: 'icon-76x76.png' },
+            { size: 72, name: 'icon-72x72.png' },
+            { size: 60, name: 'icon-60x60.png' },
+            { size: 57, name: 'icon-57x57.png' },
+            { size: 32, name: 'icon-32x32.png' },
+            { size: 16, name: 'icon-16x16.png' }
+        ];
+
+        const svgContent = `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#333333" stroke-width="1" opacity="0.1"/>
+    </pattern>
+    <radialGradient id="bgGradient" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#2a2a2a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a1a1a;stop-opacity:1" />
+    </radialGradient>
+  </defs>
+  
+  <rect width="512" height="512" fill="url(#bgGradient)"/>
+  <rect width="512" height="512" fill="url(#grid)"/>
+  
+  <g transform="translate(256, 256) scale(12) translate(-12, -12)">
+    <path d="M 8 4 Q 8 2 10 2 L 14 2 Q 16 2 16 4 L 16 8 Q 16 10 14 10 L 10 10 Q 8 10 8 8 Z" 
+          fill="none" stroke="#e0e0e0" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 8 6 Q 6 6 6 8 Q 6 12 8 12" 
+          fill="none" stroke="#e0e0e0" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 16 6 Q 18 6 18 8 Q 18 12 16 12" 
+          fill="none" stroke="#e0e0e0" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 10 10 L 12 16 L 14 10" 
+          fill="none" stroke="#e0e0e0" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 8 16 L 8 18 Q 8 20 10 20 L 14 20 Q 16 20 16 18 L 16 16" 
+          fill="none" stroke="#e0e0e0" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>`;
+
+        function updateStatus(message) {
+            document.getElementById('status').innerHTML = message;
+        }
+
+        function generateAndDownloadAll() {
+            updateStatus('🎨 Generating PNG icons...');
+            let completed = 0;
+            
+            iconSizes.forEach((icon, index) => {
+                setTimeout(() => {
+                    generateAndDownloadIcon(icon.size, icon.name);
+                    completed++;
+                    updateStatus(`📱 Generated ${completed}/${iconSizes.length} icons...`);
+                    
+                    if (completed === iconSizes.length) {
+                        updateStatus('✅ All PNG icons generated and downloaded!<br>Now replace the placeholder files and push to Git.');
+                    }
+                }, index * 100);
+            });
+        }
+
+        function generateAndDownloadIcon(size, filename) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            const img = new Image();
+            img.onload = function() {
+                ctx.drawImage(img, 0, 0, size, size);
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+            };
+            
+            const svgBlob = new Blob([svgContent], { type: 'image/svg+xml' });
+            const svgUrl = URL.createObjectURL(svgBlob);
+            img.src = svgUrl;
+        }
+    </script>
+</body>
+</html>

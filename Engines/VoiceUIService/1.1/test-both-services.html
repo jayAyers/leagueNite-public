@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceUIService 1.1 - Both Versions Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .service-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+            display: inline-block;
+            width: 45%;
+            vertical-align: top;
+            margin-right: 20px;
+        }
+        .service-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #007acc;
+        }
+        .dotnet { border-color: #512BD4; }
+        .express { border-color: #68A063; }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+        .result {
+            background: #333;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-size: 12px;
+        }
+        .success { border-left: 4px solid #4caf50; }
+        .error { border-left: 4px solid #f44336; }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .connected { background: #4caf50; }
+        .disconnected { background: #f44336; }
+        .summary {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎤 VoiceUIService 1.1 - Both Versions Test</h1>
+    
+    <div class="summary">
+        <h2>📊 Test Summary</h2>
+        <button onclick="testAllServices()">Test All Services</button>
+        <div id="summaryResult" class="result"></div>
+    </div>
+
+    <div class="service-section">
+        <div class="service-title dotnet">.NET VoiceUIService</div>
+        <div id="dotnetStatus" class="status disconnected">Disconnected</div>
+        <button onclick="testDotNet()">Test .NET Service</button>
+        <button onclick="testDotNetSession()">Test .NET Session</button>
+        <div id="dotnetResult" class="result"></div>
+    </div>
+
+    <div class="service-section">
+        <div class="service-title express">Express VoiceUIService</div>
+        <div id="expressStatus" class="status disconnected">Disconnected</div>
+        <button onclick="testExpress()">Test Express Service</button>
+        <button onclick="testExpressSession()">Test Express Session</button>
+        <div id="expressResult" class="result"></div>
+    </div>
+
+    <script>
+        const dotnetUrl = 'http://localhost:5052';
+        const expressUrl = 'http://localhost:5054';
+        let dotnetSessionId = null;
+        let expressSessionId = null;
+
+        async function testService(url, serviceName) {
+            try {
+                console.log(`🔍 Testing ${serviceName} at: ${url}`);
+                const response = await fetch(`${url}/health`);
+                const data = await response.json();
+                
+                document.getElementById(`${serviceName.toLowerCase()}Status`).innerHTML = 'Connected';
+                document.getElementById(`${serviceName.toLowerCase()}Status`).className = 'status connected';
+                document.getElementById(`${serviceName.toLowerCase()}Result`).innerHTML = 
+                    `<div class="success">✅ ${serviceName} Health Check Success:\n${JSON.stringify(data, null, 2)}</div>`;
+                
+                return true;
+            } catch (error) {
+                document.getElementById(`${serviceName.toLowerCase()}Status`).innerHTML = 'Disconnected';
+                document.getElementById(`${serviceName.toLowerCase()}Status`).className = 'status disconnected';
+                document.getElementById(`${serviceName.toLowerCase()}Result`).innerHTML = 
+                    `<div class="error">❌ ${serviceName} Health Check Failed:\n${error.message}</div>`;
+                
+                return false;
+            }
+        }
+
+        async function testSession(url, serviceName, sessionIdVar) {
+            try {
+                // Start session
+                const startResponse = await fetch(`${url}/api/v1.1/voice/start-session`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sport: 'bowling',
+                        initialContext: { test: true }
+                    })
+                });
+                
+                const session = await startResponse.json();
+                window[sessionIdVar] = session.sessionId;
+                
+                // Process command
+                const processResponse = await fetch(`${url}/api/v1.1/voice/process`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId: session.sessionId,
+                        command: 'test command',
+                        attemptNumber: 1,
+                        timestamp: Date.now()
+                    })
+                });
+                
+                const result = await processResponse.json();
+                
+                document.getElementById(`${serviceName.toLowerCase()}Result`).innerHTML = 
+                    `<div class="success">✅ ${serviceName} Session Test Success:\nSession: ${session.sessionId}\nResult: ${JSON.stringify(result, null, 2)}</div>`;
+                
+                return true;
+            } catch (error) {
+                document.getElementById(`${serviceName.toLowerCase()}Result`).innerHTML = 
+                    `<div class="error">❌ ${serviceName} Session Test Failed:\n${error.message}</div>`;
+                
+                return false;
+            }
+        }
+
+        async function testDotNet() {
+            return await testService(dotnetUrl, 'DotNet');
+        }
+
+        async function testExpress() {
+            return await testService(expressUrl, 'Express');
+        }
+
+        async function testDotNetSession() {
+            return await testSession(dotnetUrl, 'DotNet', 'dotnetSessionId');
+        }
+
+        async function testExpressSession() {
+            return await testSession(expressUrl, 'Express', 'expressSessionId');
+        }
+
+        async function testAllServices() {
+            console.log('🧪 Testing all VoiceUIService versions...');
+            
+            const dotnetOk = await testDotNet();
+            const expressOk = await testExpress();
+            
+            let summary = '📊 Test Results:\n';
+            summary += `DotNet Service: ${dotnetOk ? '✅ PASS' : '❌ FAIL'}\n`;
+            summary += `Express Service: ${expressOk ? '✅ PASS' : '❌ FAIL'}\n\n`;
+            
+            if (dotnetOk && expressOk) {
+                summary += '🎉 Both services are working!';
+            } else if (dotnetOk || expressOk) {
+                summary += '⚠️ One service is working.';
+            } else {
+                summary += '❌ No services are working. Check if services are running.';
+            }
+            
+            document.getElementById('summaryResult').innerHTML = 
+                `<div class="${dotnetOk && expressOk ? 'success' : 'error'}">${summary}</div>`;
+        }
+
+        // Auto-test on page load
+        window.onload = function() {
+            testAllServices();
+        };
+    </script>
+</body>
+</html>
